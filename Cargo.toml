@@ -11,41 +11,41 @@ default-run = "lazyspec"
 
 [dependencies]
 ratatui = "0.30"
-crossterm = "0.28"
+crossterm = "0.29"
 clap = { version = "4", features = ["derive"] }
 clap_complete = { version = "4", features = ["unstable-dynamic"] }
 serde = { version = "1", features = ["derive"] }
 schemars = "1"
 serde_yaml = "0.9"
-minijinja = "2"
+minijinja = { version = "3", features = ["serde"] }
 tui-markdown = "0.3"
-notify = "7"
+notify = "9"
 chrono = { version = "0.4", features = ["serde"] }
-toml = "0.8"
-toml_edit = "0.22"
+toml = "1"
+toml_edit = "0.25"
 anyhow = "1"
 regex = "1"
 serde_json = "1"
 uuid = { version = "1", features = ["v4"] }
-console = "0.15"
-tree-sitter = "0.24"
+console = "0.16"
+tree-sitter = "0.27"
 tree-sitter-typescript = "0.23"
-tree-sitter-rust = "0.23"
+tree-sitter-rust = "0.24"
 crossbeam-channel = "0.5"
-ratatui-image = { version = "10", default-features = false, features = ["crossterm"] }
+ratatui-image = { version = "12", default-features = false, features = ["crossterm"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 unicode-width = "0.2"
 sqids = "0.4"
 pulldown-cmark = "0.13"
-indicatif = "0.17"
+indicatif = "0.18"
 textwrap = "0.16"
 tempfile = "3"
 reqwest = { version = "0.13.4", default-features = false, features = ["blocking", "json", "rustls"] }
 keyring = { version = "4.1.4", features = ["apple-native-keyring-store"] }
-dialoguer = "0.11"
+dialoguer = "0.12"
 nucleo = "0.5.0"
 globset = "0.4"
-sha2 = "0.10"
+sha2 = "0.11"
 
 [features]
 default = []
@@ -66,6 +66,6 @@ debug = "line-tables-only"
 
 [dev-dependencies]
 lazyspec = { path = ".", features = ["test-support"] }
-jsonschema = { version = "0.47", default-features = false }
+jsonschema = { version = "0.68", default-features = false }
 strum = { version = "0.28", features = ["derive"] }
 

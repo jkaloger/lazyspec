@@ -1,11 +1,31 @@
-use pulldown_cmark::Alignment;
+use std::sync::LazyLock;
+
+use pulldown_cmark::{Alignment, Event, Parser, Tag};
 use ratatui::{
     style::{Color, Modifier, Style},
     text::{Line, Span},
 };
+use regex::Regex;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use super::{GfmSegment, GfmTable};
+
+fn strip_html_comments(markdown: &str) -> String {
+    static COMMENT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->").expect("valid regex"));
+    let mut out = String::with_capacity(markdown.len());
+    let mut copied = 0;
+    for (event, range) in Parser::new(markdown).into_offset_iter() {
+        if !matches!(event, Event::Start(Tag::HtmlBlock) | Event::InlineHtml(_)) {
+            continue;
+        }
+        out.push_str(&markdown[copied..range.start]);
+        out.push_str(&COMMENT.replace_all(&markdown[range.clone()], ""));
+        copied = range.end;
+    }
+    out.push_str(&markdown[copied..]);
+    out
+}
 
 fn admonition_color(kind: &str) -> Color {
     match kind.to_lowercase().as_str() {
@@ -229,7 +249,8 @@ pub fn render_gfm_segments(segments: &[GfmSegment], max_width: u16) -> Vec<Line<
     for segment in segments {
         match segment {
             GfmSegment::Markdown(text) => {
-                let md = tui_markdown::from_str(text);
+                let visible = strip_html_comments(text);
+                let md = tui_markdown::from_str(&visible);
                 for line in md.lines {
                     let owned_spans: Vec<Span<'static>> = line
                         .spans

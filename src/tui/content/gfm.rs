@@ -30,6 +30,17 @@ mod tests {
     use unicode_width::UnicodeWidthStr;
 
     #[test]
+    fn render_keeps_comments_quoted_in_code() {
+        let segments = extract_gfm_segments("`<!-- inline -->`\n\n```\n<!-- fenced -->\n```\n");
+        let text: String = render_gfm_segments(&segments, 80)
+            .iter()
+            .flat_map(|l| l.spans.iter().map(|s| s.content.to_string()))
+            .collect();
+        assert!(text.contains("<!-- inline -->"), "{text:?}");
+        assert!(text.contains("<!-- fenced -->"), "{text:?}");
+    }
+
+    #[test]
     fn test_extract_plain_markdown() {
         let input = "# Hello\n\nSome paragraph with **bold** text.\n";
         let segments = extract_gfm_segments(input);

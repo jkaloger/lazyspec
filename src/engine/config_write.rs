@@ -603,12 +603,12 @@ fn write_edges(doc: &mut DocumentMut, buffer: &Config) {
     // directly behind it instead, where a human writing them would.
     if let Some(position) = vocabulary_position {
         for table in edges.iter_mut() {
-            table.set_position(position);
+            table.set_position(Some(position));
         }
     }
 }
 
-fn relationships_position(doc: &DocumentMut) -> Option<usize> {
+fn relationships_position(doc: &DocumentMut) -> Option<isize> {
     doc.get("relationships")
         .and_then(Item::as_array_of_tables)?
         .iter()

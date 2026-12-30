@@ -218,7 +218,7 @@ pub fn build_render_context(store: &Store, doc: &DocMeta, fs: &dyn FileSystem) -
         context: ContextView { ancestors, related },
     };
 
-    Ok(Value::from_serialize(&ctx))
+    Ok(Value::from(minijinja::value::Serde(&ctx)))
 }
 
 /// Render a prompt's body template against `ctx` in strict-undefined mode: an

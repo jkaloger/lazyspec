@@ -2922,6 +2922,38 @@ pub(super) fn doc_row_cells_gh_for_test(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn kitty_image_overlay_emits_every_row_to_the_terminal() {
+        let (tmp, mut app) = crate::tui::state::parity_seed::bare_app();
+        app.picker
+            .set_protocol_type(ratatui_image::picker::ProtocolType::Kitty);
+        let path = tmp.path().join("diagram.png");
+        image::DynamicImage::new_rgba8(1600, 400)
+            .save(&path)
+            .unwrap();
+        let area = Rect::new(1, 2, 70, 20);
+        let mut terminal =
+            ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 40)).unwrap();
+
+        let frame = terminal
+            .draw(|f| render_image_overlay(f, &mut app, 1, &path, area))
+            .unwrap();
+
+        let has_placeholder = |symbol: &str| symbol.contains('\u{10EEEE}');
+        let drawn: std::collections::BTreeSet<u16> = (area.top()..area.bottom())
+            .filter(|&y| has_placeholder(frame.buffer[(area.x, y)].symbol()))
+            .collect();
+        let emitted: std::collections::BTreeSet<u16> =
+            ratatui::buffer::Buffer::empty(*frame.buffer.area())
+                .diff(frame.buffer)
+                .into_iter()
+                .filter(|(_, _, cell)| has_placeholder(cell.symbol()))
+                .map(|(_, y, _)| y)
+                .collect();
+        assert!(drawn.len() > 1, "image should span several rows");
+        assert_eq!(emitted, drawn);
+    }
+
     use super::*;
     use crate::engine::config::{RelSelector, TypeSelector};
 

@@ -1893,10 +1893,11 @@ impl DocumentConfig {
 // error span; the original error (with its line/column snippet) is kept below
 // the hint. Anything else passes through untouched.
 fn enrich_parse_error(toml_str: &str, err: toml::de::Error) -> anyhow::Error {
-    if !err.message().contains("duplicate key `attributes`") {
+    let span = err.span().unwrap_or_default();
+    if err.message() != "duplicate key" || toml_str.get(span.clone()) != Some("attributes") {
         return err.into();
     }
-    let offset = err.span().map(|s| s.start).unwrap_or(0);
+    let offset = span.start;
     let Some(name) = enclosing_type_name(toml_str, offset) else {
         return err.into();
     };
